@@ -81,4 +81,5 @@ export const categories = [
   { id: "funny",         label: "Funny",       icon: "🤡" },
   { id: "curse",         label: "Curses",      icon: "🤬" },
   { id: "custom",        label: "My words",    icon: "✏️" },
+  { id: "dict",          label: "Dictionary",  icon: "📕" },
 ];

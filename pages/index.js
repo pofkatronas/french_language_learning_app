@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Head from "next/head";
 import { phrases } from "../data/phrases";
+import { dictionary } from "../data/dictionary";
 import { grade } from "../lib/srs";
 import {
   loadCustomWords, saveCustomWords,
   loadSrs, saveSrs,
   loadStarred, saveStarred,
+  loadIncluded, saveIncluded,
 } from "../lib/storage";
 import CategoryPills from "../components/CategoryPills";
 import PhraseRow from "../components/PhraseRow";
+import DictRow from "../components/DictRow";
 import ReviewTab from "../components/ReviewTab";
 import PracticeTab from "../components/PracticeTab";
 import MyWordsTab from "../components/MyWordsTab";
 import GuideTab from "../components/GuideTab";
+import DictionaryTab from "../components/DictionaryTab";
 
 const TABS = [
   { id: "review",   label: "Review",   icon: "🧠" },
   { id: "phrases",  label: "Phrases",  icon: "📖" },
   { id: "practice", label: "Practice", icon: "✍️" },
   { id: "words",    label: "Words",    icon: "➕" },
+  { id: "dict",     label: "Dict",     icon: "📕" },
   { id: "guide",    label: "Guide",    icon: "📘" },
 ];
 
@@ -32,15 +37,22 @@ export default function Home() {
   const [customWords, setCustomWords] = useState([]);
   const [srs, setSrs] = useState({});
   const [starred, setStarred] = useState(new Set());
+  const [included, setIncluded] = useState(new Set());
 
   useEffect(() => {
     setCustomWords(loadCustomWords());
     setSrs(loadSrs());
     setStarred(loadStarred());
+    setIncluded(loadIncluded());
     setHydrated(true);
   }, []);
 
-  const allCards = useMemo(() => [...phrases, ...customWords], [customWords]);
+  const allCards = useMemo(() => {
+    const dictCards = dictionary
+      .filter((d) => included.has(d.id))
+      .map((d) => ({ ...d, cat: "dict" }));
+    return [...phrases, ...customWords, ...dictCards];
+  }, [customWords, included]);
 
   const toggleStar = useCallback((id) => {
     setStarred((prev) => {
@@ -48,6 +60,25 @@ export default function Home() {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       saveStarred(next);
+      return next;
+    });
+  }, []);
+
+  const toggleInclude = useCallback((id) => {
+    setIncluded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      saveIncluded(next);
+      return next;
+    });
+  }, []);
+
+  const includeMany = useCallback((ids) => {
+    setIncluded((prev) => {
+      const next = new Set(prev);
+      ids.forEach((id) => next.add(id));
+      saveIncluded(next);
       return next;
     });
   }, []);
@@ -98,14 +129,14 @@ export default function Home() {
     });
   }, []);
 
-  const searchResults =
-    search.length > 1
-      ? allCards.filter(
-          (p) =>
-            p.fr.toLowerCase().includes(search.toLowerCase()) ||
-            p.en.toLowerCase().includes(search.toLowerCase())
-        )
-      : [];
+  const matches = (p) =>
+    p.fr.toLowerCase().includes(search.toLowerCase()) ||
+    p.en.toLowerCase().includes(search.toLowerCase());
+
+  const searchResults = search.length > 1 ? allCards.filter(matches) : [];
+  // Also surface dictionary entries not yet in the learning set, with an include button.
+  const dictSearchResults =
+    search.length > 1 ? dictionary.filter((d) => !included.has(d.id) && matches(d)) : [];
 
   const browsePhrases = cat === "all" ? allCards : allCards.filter((p) => p.cat === cat);
 
@@ -171,14 +202,26 @@ export default function Home() {
         {/* Search results */}
         {search.length > 1 && (
           <>
-            {searchResults.length === 0 ? (
+            {searchResults.length === 0 && dictSearchResults.length === 0 ? (
               <div style={{ textAlign: "center", padding: "2rem", color: "var(--text-muted)", fontSize: 14 }}>
                 No results — add it yourself in the Words tab!
               </div>
             ) : (
-              searchResults.map((p) => (
-                <PhraseRow key={p.id} phrase={p} starred={starred.has(p.id)} onStar={() => toggleStar(p.id)} />
-              ))
+              <>
+                {searchResults.map((p) => (
+                  <PhraseRow key={p.id} phrase={p} starred={starred.has(p.id)} onStar={() => toggleStar(p.id)} />
+                ))}
+                {dictSearchResults.length > 0 && (
+                  <>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", margin: "18px 0 2px" }}>
+                      📕 From the dictionary — tap + to learn
+                    </div>
+                    {dictSearchResults.map((d) => (
+                      <DictRow key={d.id} entry={d} included={false} onToggle={() => toggleInclude(d.id)} />
+                    ))}
+                  </>
+                )}
+              </>
             )}
           </>
         )}
@@ -240,7 +283,10 @@ export default function Home() {
                     <CategoryPills
                       activeCat={cat}
                       onSelect={setCat}
-                      hiddenIds={customWords.length === 0 ? ["custom"] : []}
+                      hiddenIds={[
+                        ...(customWords.length === 0 ? ["custom"] : []),
+                        ...(included.size === 0 ? ["dict"] : []),
+                      ]}
                     />
                     {browsePhrases.length === 0 ? (
                       <div style={{ textAlign: "center", padding: "2rem", color: "var(--text-muted)", fontSize: 14 }}>
@@ -253,7 +299,13 @@ export default function Home() {
                           phrase={p}
                           starred={starred.has(p.id)}
                           onStar={() => toggleStar(p.id)}
-                          onDelete={String(p.id).startsWith("c_") ? () => deleteWord(p.id) : undefined}
+                          onDelete={
+                            String(p.id).startsWith("c_")
+                              ? () => deleteWord(p.id)
+                              : String(p.id).startsWith("d_")
+                              ? () => toggleInclude(p.id)
+                              : undefined
+                          }
                         />
                       ))
                     )}
@@ -272,6 +324,14 @@ export default function Home() {
                     onDelete={deleteWord}
                     starred={starred}
                     toggleStar={toggleStar}
+                  />
+                )}
+
+                {tab === "dict" && (
+                  <DictionaryTab
+                    included={included}
+                    onToggle={toggleInclude}
+                    onIncludeMany={includeMany}
                   />
                 )}
 

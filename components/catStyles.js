@@ -8,4 +8,5 @@ export const CAT_STYLES = {
   funny:         { bg: "var(--warning-bg)", text: "var(--warning-text)" },
   curse:         { bg: "var(--danger-bg)",  text: "var(--danger-text)" },
   custom:        { bg: "var(--pro-bg)",     text: "var(--pro-text)" },
+  dict:          { bg: "var(--accent-bg)",  text: "var(--accent-text)" },
 };

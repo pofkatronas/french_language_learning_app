@@ -16,3 +16,4 @@ public/fallback-*.js
 # OS
 .DS_Store
 Thumbs.db
+.vercel
