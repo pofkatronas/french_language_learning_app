@@ -64,9 +64,14 @@ export default function Flashcard({ card, flipped, onFlip, starred, onStar }) {
         {flipped ? card.en : card.fr}
       </div>
       {!flipped && (
-        <div style={{ fontSize: 14, color: "var(--text-muted)", fontStyle: "italic", display: "flex", alignItems: "center", gap: 6 }}>
-          /{card.ph}/ <SpeakButton text={card.fr} size={20} />
-        </div>
+        <>
+          <div style={{ fontSize: 14, color: "var(--text-muted)", fontStyle: "italic", display: "flex", alignItems: "center", gap: 6 }}>
+            /{card.ph}/ <SpeakButton text={card.fr} size={20} />
+          </div>
+          <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
+            tap 🔊 again = slower
+          </div>
+        </>
       )}
       {flipped && card.tip && (
         <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 4, maxWidth: 340 }}>

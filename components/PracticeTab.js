@@ -114,6 +114,7 @@ export default function PracticeTab({ allCards, srs, onGrade }) {
         <div style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.4, marginBottom: 10 }}>{card.en}</div>
         <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
           Need a hint? Listen: <SpeakButton text={card.fr} size={20} />
+          <span style={{ fontSize: 11 }}> (tap again = slower)</span>
         </div>
       </div>
 
