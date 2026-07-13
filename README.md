@@ -7,10 +7,10 @@ An offline French learning PWA for the hitchhike Brussels → Normandy → Borde
 - **📖 61 phrases** in 8 categories — hitchhiking, small talk, directions, food, accommodation, emergency, funny icebreakers, and curse words (with severity ratings)
 - **🧠 Spaced repetition** — flashcards scheduled with an SM-2-style algorithm; grade yourself Again / Good / Easy and cards come back exactly when you're about to forget them
 - **✍️ Spelling practice** — see the English, type the French; accent- and punctuation-forgiving with letter-by-letter feedback
-- **🔊 Speaks French** — every phrase has a speaker button using the iPhone's built-in French voice (works offline)
+- **🔊 Speaks French** — every phrase has a speaker button with a natural-sounding voice (Google Translate's French voice by default, or ElevenLabs if you add an API key); tap the same phrase twice for a slowed-down replay. Phrases you've heard are cached, and the phone's built-in French voice covers anything not yet cached offline
 - **➕ Add your own words** — anything you pick up on the road joins your reviews and spelling practice automatically
 - **📘 Guide** — pronunciation rules, 60-second grammar, numbers 1–10
-- **100% offline** — all data lives on your phone (localStorage); no account, no API keys, no internet needed after first load
+- **Offline-first** — all data lives on your phone (localStorage); no account needed. Audio for phrases you've already listened to is cached for offline use; new phrases fall back to the device's built-in voice when offline
 
 ## Deploy in 3 steps
 
@@ -36,6 +36,19 @@ npx vercel
 Vercel will ask you to log in on the first run and auto-detects Next.js. No environment variables needed.
 
 **Or deploy via the Vercel dashboard:** push this repo to GitHub → vercel.com → New Project → Import your repo → Deploy.
+
+## Voice quality (optional: ElevenLabs)
+
+Out of the box the speaker buttons use **Google Translate's French voice** — free, no setup.
+
+For an even more natural voice, add an [ElevenLabs](https://elevenlabs.io) API key (free tier: 10k credits/month) in Vercel → Project → Settings → Environment Variables:
+
+| Variable | Value |
+| --- | --- |
+| `ELEVENLABS_API_KEY` | your API key |
+| `ELEVENLABS_VOICE_ID` | *(optional)* a voice ID from the [voice library](https://elevenlabs.io/app/voice-library) — pick a native French one for best results |
+
+Redeploy after adding the variables. If the ElevenLabs quota runs out, the app automatically falls back to the Google voice.
 
 ## Install as a phone app (PWA)
 
